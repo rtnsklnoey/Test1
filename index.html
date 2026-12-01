@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ตารางงาน</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>ตารางงาน</h1>
+    <div class="nav">
+      <button id="prevBtn" type="button" aria-label="สัปดาห์ก่อน">‹</button>
+      <button id="todayBtn" type="button">วันนี้</button>
+      <button id="nextBtn" type="button" aria-label="สัปดาห์ถัดไป">›</button>
+      <span id="rangeLabel" class="range"></span>
+    </div>
+    <div class="actions">
+      <select id="filterPerson" aria-label="กรองตามผู้รับผิดชอบ">
+        <option value="">ทุกคน</option>
+      </select>
+      <button id="addBtn" type="button" class="primary">+ เพิ่มงาน</button>
+      <button id="exportBtn" type="button">ส่งออก</button>
+      <label class="btn-like">นำเข้า<input id="importInput" type="file" accept="application/json" hidden></label>
+    </div>
+  </header>
+
+  <main>
+    <div id="week" class="week"></div>
+    <section class="summary">
+      <h2>สรุปสัปดาห์นี้</h2>
+      <p id="summaryText"></p>
+    </section>
+  </main>
+
+  <dialog id="taskDialog">
+    <form id="taskForm" method="dialog">
+      <h2 id="dialogTitle">เพิ่มงาน</h2>
+      <label>ชื่องาน
+        <input name="title" required maxlength="100" placeholder="เช่น ประชุมทีม">
+      </label>
+      <div class="row">
+        <label>วันที่
+          <input name="date" type="date" required>
+        </label>
+        <label>เริ่ม
+          <input name="start" type="time">
+        </label>
+        <label>สิ้นสุด
+          <input name="end" type="time">
+        </label>
+      </div>
+      <div class="row">
+        <label>ผู้รับผิดชอบ
+          <input name="person" list="personList" maxlength="50" placeholder="ชื่อ">
+          <datalist id="personList"></datalist>
+        </label>
+        <label>หมวด
+          <select name="category">
+            <option value="work">งาน</option>
+            <option value="meeting">ประชุม</option>
+            <option value="shift">กะงาน</option>
+            <option value="personal">ส่วนตัว</option>
+          </select>
+        </label>
+      </div>
+      <label>รายละเอียด
+        <textarea name="note" rows="3" maxlength="500"></textarea>
+      </label>
+      <label class="check"><input name="done" type="checkbox"> เสร็จแล้ว</label>
+      <p id="formError" class="error" hidden></p>
+      <div class="dialog-actions">
+        <button id="deleteBtn" type="button" class="danger">ลบ</button>
+        <span class="spacer"></span>
+        <button value="cancel" type="button" id="cancelBtn">ยกเลิก</button>
+        <button value="save" class="primary">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
