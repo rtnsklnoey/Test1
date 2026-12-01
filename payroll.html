@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เงินเดือนพนักงาน</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --panel: #f7f8fa;
+  --text: #1f2430;
+  --muted: #7a8190;
+  --border: #e5e7eb;
+  --primary: #e8506a;
+  --primary-text: #ffffff;
+  --link: #2f6fed;
+  --plus: #1f9d55;
+  --minus: #d93838;
+  --hl: #eaf6ee;
+  --chip: #eef0f3;
+  font-family: "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171c;
+    --panel: #1c1f26;
+    --text: #e8eaef;
+    --muted: #9aa1ad;
+    --border: #2d313a;
+    --link: #6f9cff;
+    --plus: #4cc07f;
+    --minus: #ff6b6b;
+    --hl: #1d3326;
+    --chip: #262a33;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171c;
+  --panel: #1c1f26;
+  --text: #e8eaef;
+  --muted: #9aa1ad;
+  --border: #2d313a;
+  --link: #6f9cff;
+  --plus: #4cc07f;
+  --minus: #ff6b6b;
+  --hl: #1d3326;
+  --chip: #262a33;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+button, input, select { font: inherit; color: inherit; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; min-height: 100vh; }
+.layout.no-panel { grid-template-columns: minmax(0, 1fr); }
+.layout.no-panel .panel { display: none; }
+.main { padding: 24px 24px 16px; min-width: 0; }
+
+.head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.head h1 { margin: 0; font-size: 1.6rem; }
+.head .btns { display: flex; gap: 8px; }
+.sub { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+.sub .period { font-weight: 600; }
+.sub .spacer { flex: 1; }
+
+.btn { border: 1px solid var(--border); background: var(--bg); border-radius: 6px; padding: 7px 16px; cursor: pointer; }
+.btn:hover { border-color: var(--primary); }
+.btn.outline { color: var(--primary); border-color: var(--primary); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+.btn.gray { background: var(--chip); }
+.btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+
+.table-wrap { overflow-x: auto; border-top: 1px solid var(--border); }
+table { border-collapse: collapse; width: 100%; min-width: 1050px; font-size: .9rem; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th { font-weight: 600; font-size: .82rem; color: var(--text); vertical-align: bottom; }
+th.col-filtered { background: var(--hl); color: var(--plus); }
+th.col-filtered::after { content: " ▼"; font-size: .7rem; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg); z-index: 1; }
+td.total, th.total { border-left: 1px solid var(--border); border-right: 2px solid var(--border); }
+td.total .net { font-weight: 600; }
+td.total .inc { color: var(--plus); font-size: .78rem; }
+td.total .ded { color: var(--minus); font-size: .78rem; }
+
+.emp { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 600; flex: none; }
+.emp .name { color: var(--link); font-weight: 600; }
+.emp .pos { color: var(--muted); font-size: .78rem; }
+
+td.num { cursor: text; color: var(--muted); }
+td.num.pos { color: var(--plus); font-weight: 600; }
+td.num.neg { color: var(--minus); font-weight: 600; }
+td.num.adj { color: var(--link); font-weight: 600; }
+td.num.zero { color: var(--muted); font-weight: 400; }
+td.num:hover { background: var(--panel); }
+td.num input { width: 100px; text-align: right; padding: 4px 6px; border: 1px solid var(--link); border-radius: 4px; background: var(--bg); }
+
+tfoot td { font-weight: 600; background: var(--panel); }
+tfoot td:first-child { background: var(--panel); }
+tfoot small { display: block; color: var(--muted); font-weight: 400; }
+.empty { text-align: center !important; color: var(--muted); padding: 40px; }
+
+.panel { background: var(--panel); border-left: 1px solid var(--border); padding: 24px 18px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; }
+.panel h2 { margin: 0; font-size: 1.2rem; }
+.panel h3 { font-size: .9rem; margin: 20px 0 10px; }
+.link-btn { background: none; border: none; color: var(--primary); cursor: pointer; padding: 0; }
+.chip { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: .88rem; }
+.chip b { display: block; }
+.chip .rm { width: 20px; height: 20px; border-radius: 50%; border: none; background: var(--minus); color: #fff; cursor: pointer; line-height: 1; flex: none; }
+.add-list { list-style: none; margin: 0; padding: 0; }
+.add-list li button { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 7px 0; cursor: pointer; text-align: left; }
+.add-list li button::before { content: "+"; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: .8rem; flex: none; }
+.add-form { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: .88rem; }
+.add-form input, .add-form select { border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--bg); width: 100%; }
+.add-form .row { display: flex; gap: 8px; }
+.none { color: var(--muted); font-size: .85rem; margin: 0; }
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.paid-badge { background: var(--hl); color: var(--plus); border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 600; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .panel { border-left: none; border-top: 1px solid var(--border); }
+  .main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="layout" id="layout">
+  <main class="main">
+    <div class="head">
+      <h1 id="title">เงินเดือน</h1>
+      <div class="btns">
+        <span id="paidBadge" class="paid-badge" hidden>จ่ายแล้ว</span>
+        <button class="btn outline" id="saveBtn">บันทึก</button>
+        <button class="btn primary" id="payBtn">ออกเงินเดือน</button>
+      </div>
+    </div>
+    <div class="sub">
+      <button class="btn" id="resetBtn" title="คืนค่าข้อมูลตัวอย่าง">รีเซ็ตข้อมูลตัวอย่าง</button>
+      <span class="period" id="period"></span>
+      <span class="spacer"></span>
+      <button class="btn gray active" id="toggleFilter">ตัวกรอง</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr id="headRow"></tr></thead>
+        <tbody id="body"></tbody>
+        <tfoot><tr id="footRow"></tr></tfoot>
+      </table>
+    </div>
+    <p class="none" style="margin-top:10px">คลิกที่ตัวเลขในตารางเพื่อแก้ไข · ยอดรวม = รายได้ทั้งหมด − รายการหัก</p>
+  </main>
+
+  <aside class="panel" id="panel">
+    <div class="panel-head">
+      <h2>ตัวกรอง</h2>
+      <button class="link-btn" id="clearFilters">ล้าง</button>
+    </div>
+    <h3>กรองแล้ว</h3>
+    <div id="activeFilters"></div>
+    <h3>เพิ่มตัวกรอง</h3>
+    <ul class="add-list" id="addList"></ul>
+    <div id="addFormSlot"></div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'payroll-demo.v1';
+
+  // type: 'inc' = รายได้, 'ded' = รายการหัก, 'adj' = ปรับรายบุคคล (บวกหรือลบ)
+  const COLS = [
+    { key: 'adjust',  label: 'รายการได้-หัก<br>ส่วนบุคคล', type: 'adj' },
+    { key: 'salary',  label: 'เงินเดือน',     type: 'inc' },
+    { key: 'ot',      label: 'ค่าล่วงเวลา',    type: 'inc' },
+    { key: 'bonus',   label: 'โบนัส',         type: 'inc' },
+    { key: 'late',    label: 'เข้างานสาย',     type: 'ded' },
+    { key: 'absent',  label: 'ขาดงาน',        type: 'ded' },
+    { key: 'tax',     label: 'ภาษีเงินได้',     type: 'ded' },
+    { key: 'sso',     label: 'ประกันสังคม',    type: 'ded' },
+  ];
+  const COLORS = ['#e8506a', '#2f6fed', '#8a4fd8', '#1f9d55', '#e07b12', '#0f8b8d', '#b5487a', '#5a67d8'];
+
+  const SAMPLE = [
+    ['แพรวา', 'นามดี', 'นักบัญชี', 20000, 0, 2000, 4000, 0, 0, 0, 750],
+    ['สุชาติ', 'จงเจริญ', 'วิศวกร', 22000, 2000, 400, 4000, 0, 0, 350, 750],
+    ['พรรณา', 'สมดี', 'ผู้จัดการฝ่ายขาย', 22000, 0, 0, 4000, 0, 0, 450, 750],
+    ['หาญกล้า', 'รักชาติ', 'พนักงานขาย', 20000, 0, 0, 4000, 150, 0, 0, 750],
+    ['บุษบา', 'มีงานดี', 'เจ้าหน้าที่บุคคล', 20000, -200, 0, 5000, 0, 0, 0, 750],
+    ['สมศรี', 'รักงาน', 'ธุรการ', 18000, 0, 1500, 2000, 0, 600, 0, 750],
+    ['รักยิ่ง', 'สุพรรณบุรี', 'นักการตลาด', 22000, 0, 0, 4000, 0, 0, 450, 750],
+    ['ธนพล', 'ใจกว้าง', 'โปรแกรมเมอร์', 35000, 1500, 3200, 6000, 0, 0, 1800, 750],
+    ['กมลชนก', 'ศรีสุข', 'กราฟิกดีไซเนอร์', 19000, 0, 800, 1500, 300, 0, 0, 750],
+    ['วีระ', 'มั่นคง', 'พนักงานคลังสินค้า', 15000, 0, 2400, 1000, 200, 500, 0, 750],
+  ];
+
+  const FILTERABLE = COLS.concat([{ key: 'net', label: 'ยอดรวม' }]);
+
+  let state = loadState();
+  let showPanel = true;
+  let editingFilter = null;
+
+  function freshState() {
+    return {
+      paid: false,
+      filters: [
+        { key: 'salary', op: 'between', a: 18000, b: 22000 },
+        { key: 'bonus', op: 'gt', a: 2000 },
+      ],
+      rows: SAMPLE.map((r, i) => ({
+        id: i + 1, first: r[0], last: r[1], pos: r[2],
+        salary: r[3], adjust: r[4], ot: r[5], bonus: r[6], late: r[7], absent: r[8], tax: r[9], sso: r[10],
+      })),
+    };
+  }
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.rows) && Array.isArray(s.filters)) return s;
+    } catch {}
+    return freshState();
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  }
+
+  const fmt = new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const $ = (s) => document.querySelector(s);
+  const colLabel = (k) => FILTERABLE.find((c) => c.key === k).label.replace('<br>', '');
+
+  function calc(r) {
+    let inc = 0, ded = 0;
+    for (const c of COLS) {
+      const v = Number(r[c.key]) || 0;
+      if (c.type === 'inc') inc += v;
+      else if (c.type === 'ded') ded += v;
+      else if (v >= 0) inc += v; else ded += -v;
+    }
+    return { inc, ded, net: inc - ded };
+  }
+
+  function matches(r, f) {
+    const v = f.key === 'net' ? calc(r).net : Number(r[f.key]) || 0;
+    if (f.op === 'gt') return v > f.a;
+    if (f.op === 'lt') return v < f.a;
+    return v >= f.a && v <= f.b;
+  }
+  function describe(f) {
+    if (f.op === 'gt') return `มีค่ามากกว่า ${fmt.format(f.a)}`;
+    if (f.op === 'lt') return `มีค่าน้อยกว่า ${fmt.format(f.a)}`;
+    return `มีค่าระหว่าง ${fmt.format(f.a)} – ${fmt.format(f.b)}`;
+  }
+
+  // ---------- render ----------
+  function render() {
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), 20);
+    const start = new Date(now.getFullYear(), now.getMonth() - 1, 21);
+    const d = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+    $('#title').textContent = 'เงินเดือน ' + new Intl.DateTimeFormat('th-TH').format(end);
+    $('#period').textContent = `${d.format(start)} – ${d.format(end)}`;
+    $('#paidBadge').hidden = !state.paid;
+    $('#payBtn').disabled = state.paid;
+    $('#payBtn').textContent = state.paid ? 'ออกเงินเดือนแล้ว' : 'ออกเงินเดือน';
+
+    const filteredKeys = new Set(state.filters.map((f) => f.key));
+    $('#headRow').innerHTML =
+      '<th>ชื่อพนักงาน</th>' +
+      `<th class="total${filteredKeys.has('net') ? ' col-filtered' : ''}">ยอดรวม</th>` +
+      COLS.map((c) => `<th class="${filteredKeys.has(c.key) ? 'col-filtered' : ''}">${c.label}</th>`).join('');
+
+    const rows = state.rows.filter((r) => state.filters.every((f) => matches(r, f)));
+    const body = $('#body');
+    body.replaceChildren();
+    if (!rows.length) {
+      body.innerHTML = `<tr><td class="empty" colspan="${COLS.length + 2}">ไม่มีพนักงานที่ตรงกับตัวกรอง</td></tr>`;
+    }
+    const sums = Object.fromEntries(COLS.map((c) => [c.key, 0]));
+    let sumNet = 0;
+    for (const r of rows) {
+      const t = calc(r);
+      sumNet += t.net;
+      const tr = document.createElement('tr');
+      const initials = r.first.slice(0, 1);
+      tr.innerHTML =
+        `<td><div class="emp"><span class="avatar" style="background:${COLORS[r.id % COLORS.length]}">${esc(initials)}</span>` +
+        `<div><div class="name">${esc(r.first)} ${esc(r.last)}</div><div class="pos">${esc(r.pos)}</div></div></div></td>` +
+        `<td class="total"><div class="net">${fmt.format(t.net)}</div><div class="inc">+${fmt.format(t.inc)}</div><div class="ded">-${fmt.format(t.ded)}</div></td>`;
+      for (const c of COLS) {
+        const v = Number(r[c.key]) || 0;
+        sums[c.key] += v;
+        const td = document.createElement('td');
+        td.className = 'num ' + cellClass(c, v, r);
+        td.textContent = fmt.format(v);
+        td.title = 'คลิกเพื่อแก้ไข';
+        td.addEventListener('click', () => editCell(td, r, c.key));
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+    $('#footRow').innerHTML =
+      `<td>${rows.length}<small>คน</small></td>` +
+      `<td class="total">${fmt.format(sumNet)}<small>บาท</small></td>` +
+      COLS.map((c) => `<td>${fmt.format(sums[c.key])}<small>บาท</small></td>`).join('');
+
+    renderPanel();
+  }
+
+  // highlight values that differ from what is "usual" for the column, like the reference screenshot
+  function cellClass(c, v, r) {
+    if (v === 0) return 'zero';
+    if (c.type === 'adj') return 'adj';
+    if (c.type === 'ded') return c.key === 'sso' ? '' : 'neg';
+    if (c.key === 'salary') return '';
+    return 'pos';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function editCell(td, r, key) {
+    if (td.querySelector('input')) return;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = '0.01';
+    input.value = r[key];
+    td.replaceChildren(input);
+    input.focus();
+    input.select();
+    let done = false;
+    const finish = (commit) => {
+      if (done) return;
+      done = true;
+      if (commit && input.value.trim() !== '' && isFinite(Number(input.value))) {
+        r[key] = Math.round(Number(input.value) * 100) / 100;
+        if (state.paid) state.paid = false;
+        persist();
+      }
+      render();
+    };
+    input.addEventListener('blur', () => finish(true));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') finish(true);
+      if (e.key === 'Escape') finish(false);
+    });
+  }
+
+  function renderPanel() {
+    const act = $('#activeFilters');
+    act.replaceChildren();
+    if (!state.filters.length) act.innerHTML = '<p class="none">ยังไม่มีตัวกรอง</p>';
+    state.filters.forEach((f, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = `<div><b>${esc(colLabel(f.key))}</b>${esc(describe(f))}</div><button class="rm" aria-label="ลบตัวกรอง">−</button>`;
+      chip.querySelector('.rm').addEventListener('click', () => {
+        state.filters.splice(i, 1);
+        persist();
+        render();
+      });
+      act.appendChild(chip);
+    });
+
+    const used = new Set(state.filters.map((f) => f.key));
+    const list = $('#addList');
+    list.replaceChildren();
+    FILTERABLE.filter((c) => !used.has(c.key)).forEach((c) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.textContent = c.label.replace('<br>', '');
+      b.addEventListener('click', () => { editingFilter = c.key; renderAddForm(); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+    renderAddForm();
+  }
+
+  function renderAddForm() {
+    const slot = $('#addFormSlot');
+    slot.replaceChildren();
+    if (!editingFilter) return;
+    const form = document.createElement('form');
+    form.className = 'add-form';
+    form.innerHTML =
+      `<b>${esc(colLabel(editingFilter))}</b>` +
+      `<select name="op"><option value="gt">มากกว่า</option><option value="lt">น้อยกว่า</option><option value="between">ระหว่าง</option></select>` +
+      `<div class="row"><input name="a" type="number" step="any" placeholder="ค่า" required><input name="b" type="number" step="any" placeholder="ถึง" hidden></div>` +
+      `<div class="row"><button type="button" class="btn" data-cancel>ยกเลิก</button><button class="btn primary">เพิ่ม</button></div>`;
+    const op = form.elements.op, b = form.elements.b;
+    op.addEventListener('change', () => { b.hidden = op.value !== 'between'; b.required = !b.hidden; });
+    form.querySelector('[data-cancel]').addEventListener('click', () => { editingFilter = null; renderAddForm(); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let a = Number(form.elements.a.value), bv = Number(b.value);
+      const f = { key: editingFilter, op: op.value, a };
+      if (f.op === 'between') { f.a = Math.min(a, bv); f.b = Math.max(a, bv); }
+      state.filters.push(f);
+      editingFilter = null;
+      persist();
+      render();
+    });
+    slot.appendChild(form);
+    form.elements.a.focus();
+  }
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  $('#saveBtn').addEventListener('click', () => { persist(); toast('บันทึกแล้ว'); });
+  $('#payBtn').addEventListener('click', () => {
+    const total = state.rows.reduce((s, r) => s + calc(r).net, 0);
+    if (!confirm(`ยืนยันออกเงินเดือนให้พนักงาน ${state.rows.length} คน รวม ${fmt.format(total)} บาท?`)) return;
+    state.paid = true;
+    persist();
+    render();
+    toast('ออกเงินเดือนเรียบร้อย (ตัวอย่าง)');
+  });
+  $('#resetBtn').addEventListener('click', () => {
+    if (!confirm('คืนค่าข้อมูลตัวอย่างทั้งหมด?')) return;
+    state = freshState();
+    persist();
+    render();
+  });
+  $('#clearFilters').addEventListener('click', () => { state.filters = []; editingFilter = null; persist(); render(); });
+  $('#toggleFilter').addEventListener('click', (e) => {
+    showPanel = !showPanel;
+    $('#layout').classList.toggle('no-panel', !showPanel);
+    e.currentTarget.classList.toggle('active', showPanel);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
